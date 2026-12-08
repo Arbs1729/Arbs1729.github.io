@@ -353,9 +353,11 @@ async function handleBookingAvailability(request, url, env, headers, reply) {
                   for (const spot of day.spots) {
                     if (!spot || (spot.status && spot.status !== 'available') || spot.invitees_remaining === 0) continue;
                     if (typeof spot.start_time !== 'string' || !Number.isFinite(Date.parse(spot.start_time))) continue;
+                    const isoMatch = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(spot.start_time);
+                    if (!isoMatch) continue;
                     slots.push({
                       startTime: spot.start_time,
-                      schedulingUrl: `${base}/${encodeURIComponent(spot.start_time)}`,
+                      schedulingUrl: `${base}/${spot.start_time}`,
                     });
                   }
                 }

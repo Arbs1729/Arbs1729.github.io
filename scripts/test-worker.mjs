@@ -140,6 +140,37 @@ try {
   assert.equal(embedJson.url, 'https://calendly.com/aryanbasantani1729/let-s-chat');
   count++;
 
+  // Public Calendly slot proxy preserves unencoded ISO timestamps in schedulingUrl
+  const publicSlotIso = `${futureStart}T14:30:00+05:30`;
+  globalThis.fetch = async url => {
+    const parsed = new URL(url);
+    if (parsed.pathname === '/api/booking/event_types/lookup') {
+      return Response.json({ uuid: 'EVT_PUBLIC_UUID' });
+    }
+    if (parsed.pathname === '/api/booking/event_types/EVT_PUBLIC_UUID/calendar/range') {
+      return Response.json({
+        days: [
+          {
+            status: 'available',
+            spots: [{ status: 'available', start_time: publicSlotIso, invitees_remaining: 1 }],
+          },
+        ],
+      });
+    }
+    throw new Error(`Unexpected fetch URL: ${url}`);
+  };
+  const publicResp = await worker.fetch(availReq(`?start=${futureStart}&end=${futureEnd}&public=1`), env);
+  assert.equal(publicResp.status, 200);
+  const publicJson = await publicResp.json();
+  assert.equal(publicJson.mode, 'public-slots');
+  assert.equal(publicJson.slots.length, 1);
+  assert.equal(
+    publicJson.slots[0].schedulingUrl,
+    `https://calendly.com/aryanbasantani1729/let-s-chat/${publicSlotIso}`,
+  );
+  assert(!publicJson.slots[0].schedulingUrl.includes('%3A') && !publicJson.slots[0].schedulingUrl.includes('%2B'));
+  count++;
+
   // Calendly native mode + 7-day range clamping verification
   const calendlyEnv = {
     ...env,

@@ -60,6 +60,19 @@
     return `${wd} ${d} ${mo}`;
   }
 
+  const ISO_SLOT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+  function normalizeSchedulingUrl(rawUrl, startIso, base) {
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        parsed.pathname = parsed.pathname.replace(/%3A/gi, ':').replace(/%2B/gi, '+');
+        return parsed.href;
+      } catch {}
+    }
+    return ISO_SLOT_RE.test(startIso) ? `${base}/${startIso}` : base;
+  }
+
   function groupSlotsByDay(rawSlots, tz, bookingUrl) {
     const map = new Map();
     const now = Date.now() + 60_000;
@@ -75,7 +88,7 @@
         start: new Date(ts).toISOString(),
         rawIso: startIso,
         label: formatSlot24(ts, tz),
-        schedulingUrl: s.schedulingUrl || `${base}/${encodeURIComponent(startIso)}`,
+        schedulingUrl: normalizeSchedulingUrl(s.schedulingUrl, startIso, base),
       });
       map.set(lk, list);
     }
@@ -339,6 +352,7 @@
       const fd = new FormData(form);
       const name = String(fd.get('name') || '').trim();
       const email = String(fd.get('email') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
       const note = String(fd.get('note') || '').trim();
 
       if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -388,10 +402,11 @@
         target.searchParams.set('date', selectedDay);
         target.searchParams.set('name', name);
         target.searchParams.set('email', email);
+        if (phone) target.searchParams.set('location', phone);
         if (note) target.searchParams.set('a1', note);
         window.AryanStation?.pulse?.('mode');
         if (window.AryanBooking?.open) {
-          window.AryanBooking.open(target.href, { name, email, note });
+          window.AryanBooking.open(target.href, { name, email, phone, note });
         } else {
           window.open(target.href, '_blank', 'noopener,noreferrer');
         }

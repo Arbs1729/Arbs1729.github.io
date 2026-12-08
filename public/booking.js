@@ -373,7 +373,7 @@
         : 'Interactive Calendly calendar loaded on-site.');
 
       const dark = isDarkTheme();
-      const cacheKey = `${safeBase}|${dark}|${prefill?.name || ''}|${prefill?.email || ''}|${prefill?.note || ''}`;
+      const cacheKey = `${safeBase}|${dark}|${prefill?.name || ''}|${prefill?.email || ''}|${prefill?.phone || ''}|${prefill?.note || ''}`;
       if (state.embedCacheKey === cacheKey && embedMount?.childElementCount) {
         return;
       }
@@ -387,6 +387,7 @@
       const prefillObj = {};
       if (prefill?.name) prefillObj.name = prefill.name;
       if (prefill?.email) prefillObj.email = prefill.email;
+      if (prefill?.phone) prefillObj.location = prefill.phone;
       if (prefill?.note) prefillObj.customAnswers = { a1: prefill.note };
 
       try {

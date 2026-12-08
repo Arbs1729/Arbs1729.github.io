@@ -52,6 +52,7 @@ const bookingBase = (import.meta.env.PUBLIC_BOOKING_ENDPOINT || chatEndpoint)
           <input type="text" name="name" required maxlength="120" autocomplete="name" placeholder="Your name" aria-label="Your name" />
           <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email" />
         </div>
+        <input type="tel" name="phone" maxlength="30" autocomplete="tel" placeholder="Phone number (e.g. +91 98765 43210)" aria-label="Phone number" class="ib-confirm-phone" />
         <input type="text" name="note" maxlength="300" placeholder="What would you like to chat about? (optional)" aria-label="Topic (optional)" class="ib-confirm-note" />
         <p class="ib-error" data-ib-error role="alert" hidden></p>
         <div class="ib-confirm-actions">
