@@ -2,10 +2,12 @@
 import { person } from '../data/portfolio';
 
 const chatEndpoint = import.meta.env.PUBLIC_CHAT_ENDPOINT || '';
-const bookingBase = (
+const rawBookingBase =
   import.meta.env.PUBLIC_BOOKING_ENDPOINT ||
-  (chatEndpoint ? chatEndpoint.replace(/\/chat\/?$/, '') : '')
-).replace(/\/+$/, '');
+  (chatEndpoint ? chatEndpoint.replace(/\/chat\/?$/, '') : '');
+const bookingBase = (import.meta.env.PUBLIC_BOOKING_ENDPOINT || chatEndpoint)
+  ? (rawBookingBase.replace(/\/+$/, '') || '/')
+  : '';
 ---
 <div
   id="booking-sheet"

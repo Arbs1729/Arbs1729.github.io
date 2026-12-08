@@ -14,7 +14,7 @@ const deckSource = await readFile('src/components/Deck.astro', 'utf8');
 const astroConfig = await readFile('astro.config.mjs', 'utf8');
 assert(deckSource.includes('content="index,follow"'), 'Production pages must be indexable.');
 assert(deckSource.includes('rel="canonical"'), 'Production pages must include a canonical URL.');
-assert(astroConfig.includes("site: 'https://aryanbasantani.me'"), 'Astro site URL must match the production domain.');
+assert(astroConfig.includes("site: 'https://aryanbasantani.com'"), 'Astro site URL must match the production domain.');
 for (const file of sourceFiles.filter(f => f.endsWith('.astro'))) {
   const result = transform(await readFile(file, 'utf8'), { filename: file });
   const errors = result.diagnostics.filter(d => d.severity === 1);

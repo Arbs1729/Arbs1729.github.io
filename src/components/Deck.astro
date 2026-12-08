@@ -15,7 +15,7 @@ import StationConsole from './StationConsole.astro';
 import { ClientRouter } from 'astro:transitions';
 const {title='Product, technology & finance',description=person.description,immersive=false,noindex=false}=Astro.props;
 const path = Astro.url.pathname;
-const canonical = new URL(path, Astro.site || 'https://aryanbasantani.me');
+const canonical = new URL(path, Astro.site || 'https://aryanbasantani.com');
 const room = path.startsWith('/work') ? 'work' : path.startsWith('/interests') ? 'interests' : path.startsWith('/about') ? 'about' : 'overview';
 ---
 <!doctype html>

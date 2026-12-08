@@ -3,10 +3,12 @@ import { person } from '../data/portfolio';
 import calendlySnapshot from '../data/calendly-snapshot.json';
 
 const chatEndpoint = import.meta.env.PUBLIC_CHAT_ENDPOINT || '';
-const bookingBase = (
+const rawBookingBase =
   import.meta.env.PUBLIC_BOOKING_ENDPOINT ||
-  (chatEndpoint ? chatEndpoint.replace(/\/chat\/?$/, '') : '')
-).replace(/\/+$/, '');
+  (chatEndpoint ? chatEndpoint.replace(/\/chat\/?$/, '') : '');
+const bookingBase = (import.meta.env.PUBLIC_BOOKING_ENDPOINT || chatEndpoint)
+  ? (rawBookingBase.replace(/\/+$/, '') || '/')
+  : '';
 ---
 <section
   id="book-time"

@@ -177,7 +177,9 @@
     const fallbackLink = sheet.querySelector('[data-booking-fallback-link]');
     const statusEl = sheet.querySelector('[data-booking-status]');
 
-    const apiBase = (sheet.dataset.apiBase || '').replace(/\/+$/, '');
+    const rawApiBase = (sheet.dataset.apiBase || '').trim();
+    const hasApi = Boolean(rawApiBase);
+    const apiBase = rawApiBase === '/' ? '' : rawApiBase.replace(/\/+$/, '');
     const defaultUrl = sanitizeUrl(sheet.dataset.bookingUrl) || DEFAULT_BOOKING_URL;
     const timeZone = detectTimeZone();
 
@@ -414,7 +416,7 @@
       state.windowDays = days;
       setError('');
 
-      if (!apiBase) {
+      if (!hasApi) {
         await mountEmbed(defaultUrl);
         return;
       }

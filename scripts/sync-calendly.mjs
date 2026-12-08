@@ -45,7 +45,7 @@ export async function fetchPublicCalendlySlots(bookingUrl, { timezone = 'Asia/Ko
   const { profileSlug, eventTypeSlug } = parseBookingSlugs(bookingUrl);
   const lookupUrl = `https://calendly.com/api/booking/event_types/lookup?event_type_slug=${encodeURIComponent(eventTypeSlug)}&profile_slug=${encodeURIComponent(profileSlug)}`;
   const lookupRes = await fetchImpl(lookupUrl, {
-    headers: { Accept: 'application/json', 'User-Agent': 'aryanbasantani.me-sync/1.0' },
+    headers: { Accept: 'application/json', 'User-Agent': 'aryanbasantani.com-sync/1.0' },
     signal: AbortSignal.timeout(12000),
   });
   if (!lookupRes.ok) throw new Error(`Calendly lookup failed (${lookupRes.status})`);
@@ -60,7 +60,7 @@ export async function fetchPublicCalendlySlots(bookingUrl, { timezone = 'Asia/Ko
 
   const rangeUrl = `https://calendly.com/api/booking/event_types/${encodeURIComponent(uuid)}/calendar/range?timezone=${encodeURIComponent(timezone)}&diagnostics=false&range_start=${rangeStart}&range_end=${rangeEnd}`;
   const rangeRes = await fetchImpl(rangeUrl, {
-    headers: { Accept: 'application/json', 'User-Agent': 'aryanbasantani.me-sync/1.0' },
+    headers: { Accept: 'application/json', 'User-Agent': 'aryanbasantani.com-sync/1.0' },
     signal: AbortSignal.timeout(12000),
   });
   if (!rangeRes.ok) throw new Error(`Calendly range fetch failed (${rangeRes.status})`);

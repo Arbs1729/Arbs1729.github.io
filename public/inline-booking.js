@@ -103,7 +103,9 @@
     if (!root || root.dataset.ibBound === 'true') return;
     root.dataset.ibBound = 'true';
 
-    const apiBase = (root.dataset.apiBase || '').replace(/\/+$/, '');
+    const rawApiBase = (root.dataset.apiBase || '').trim();
+    const hasApi = Boolean(rawApiBase);
+    const apiBase = rawApiBase === '/' ? '' : rawApiBase.replace(/\/+$/, '');
     const bookingUrl = (root.dataset.bookingUrl || DEFAULT_BOOKING_URL).replace(/\/+$/, '');
     const tz = detectTimeZone();
 
@@ -260,11 +262,11 @@
       slotsByDay = new Map();
 
       // 1. Live Worker availability (supports both paid native API AND free public Calendly slot proxy!)
-      if (apiBase) {
+      if (hasApi) {
         try {
           const startDate = new Date(viewYear, viewMonth, 1);
           const endDate = new Date(viewYear, viewMonth + 1, 0);
-          const url = new URL(`${apiBase}/booking/availability`);
+          const url = new URL(`${apiBase}/booking/availability`, window.location.origin);
           url.searchParams.set('start', dayKey(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()));
           url.searchParams.set('end', dayKey(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()));
           url.searchParams.set('timezone', tz);
@@ -348,7 +350,7 @@
       }
       if (errorEl) errorEl.hidden = true;
 
-      if (bookingMode === 'native' && apiBase) {
+      if (bookingMode === 'native' && hasApi) {
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Booking…'; }
         try {
           const res = await fetch(`${apiBase}/booking/create`, {

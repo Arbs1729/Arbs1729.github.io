@@ -16,7 +16,7 @@
     "GEMINI_THINKING_LEVEL": "low",
     "GEMINI_FALLBACK_MODEL": "gemini-4-hydrogen",
     "GEMINI_FALLBACK_THINKING_LEVEL": "medium",
-    "ALLOWED_ORIGINS": "https://aryanbasantani.me,http://localhost:4176,http://127.0.0.1:4176,http://127.0.0.1:4321,http://localhost:4321",
+    "ALLOWED_ORIGINS": "https://aryanbasantani.com,https://www.aryanbasantani.com,https://aryanbasantani.me,http://localhost:4176,http://127.0.0.1:4176,http://127.0.0.1:4321,http://localhost:4321",
     "CALENDLY_BOOKING_URL": "https://calendly.com/aryanbasantani1729/let-s-chat"
   },
   "ratelimits": [

@@ -583,8 +583,15 @@ async function handleBookingCreate(request, env, headers, reply) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const secFetchSite = request.headers.get('Sec-Fetch-Site') || '';
+    const sameOriginGet =
+      !origin &&
+      request.method === 'GET' &&
+      allowed.includes(url.origin) &&
+      secFetchSite !== 'cross-site';
     const headers = {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
@@ -593,9 +600,8 @@ export default {
     };
     if (allowed.includes(origin)) headers['Access-Control-Allow-Origin'] = origin;
     const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
-    if (!allowed.includes(origin)) return reply({ error: 'Origin not allowed.' }, 403);
+    if (!allowed.includes(origin) && !sameOriginGet) return reply({ error: 'Origin not allowed.' }, 403);
 
-    const url = new URL(request.url);
     if (url.pathname === '/chat') return handleChat(request, env, headers, reply);
     if (url.pathname === '/booking/availability') return handleBookingAvailability(request, url, env, headers, reply);
     if (url.pathname === '/booking/create') return handleBookingCreate(request, env, headers, reply);

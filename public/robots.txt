@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aryanbasantani.me/sitemap.xml
+Sitemap: https://aryanbasantani.com/sitemap.xml

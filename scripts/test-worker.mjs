@@ -114,6 +114,9 @@ try {
 
   // --- Booking availability checks ---
   await status(availReq('', { headers: { Origin: 'https://evil.example' } }), 403);
+  await status(new Request('https://aryanbasantani.com/booking/availability', { method: 'GET', headers: { 'Sec-Fetch-Site': 'same-origin' } }), 200, { ...env, ALLOWED_ORIGINS: 'https://aryanbasantani.com' });
+  await status(new Request('https://aryanbasantani.com/booking/availability', { method: 'GET', headers: { 'Sec-Fetch-Site': 'cross-site' } }), 403, { ...env, ALLOWED_ORIGINS: 'https://aryanbasantani.com' });
+  await status(new Request('https://aryanbasantani.com/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'hi' }) }), 403, { ...env, ALLOWED_ORIGINS: 'https://aryanbasantani.com' });
   const availOptions = await worker.fetch(availReq('', { method: 'OPTIONS' }), env);
   assert.equal(availOptions.status, 204);
   assert.equal(availOptions.headers.get('Access-Control-Allow-Methods'), 'GET, OPTIONS');

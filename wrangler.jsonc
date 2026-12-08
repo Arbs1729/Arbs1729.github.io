@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aryan-portfolio-copilot",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-09-12",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/chat",
+      "/booking/*"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "aryanbasantani.com",
+      "custom_domain": true
+    }
+  ],
+  // Public non-secret config vars only. Store API tokens via `wrangler secret put`:
+  // - GEMINI_API_KEY
+  // - Optional native Calendly booking: CALENDLY_API_TOKEN, CALENDLY_EVENT_TYPE_URI
+  // - Optional native Cal.com v2 booking: CALCOM_API_KEY, CALCOM_EVENT_TYPE_ID
+  "vars": {
+    "GEMINI_MODEL": "gemini-4-neon",
+    "GEMINI_THINKING_LEVEL": "low",
+    "GEMINI_FALLBACK_MODEL": "gemini-4-hydrogen",
+    "GEMINI_FALLBACK_THINKING_LEVEL": "medium",
+    "ALLOWED_ORIGINS": "https://aryanbasantani.com,https://www.aryanbasantani.com,https://aryanbasantani.me,http://localhost:4176,http://127.0.0.1:4176,http://127.0.0.1:4321,http://localhost:4321",
+    "CALENDLY_BOOKING_URL": "https://calendly.com/aryanbasantani1729/let-s-chat"
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMITER",
+      "namespace_id": "2026091201",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "BOOKING_LIMITER",
+      "namespace_id": "2026091202",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
+  "observability": {
+    "enabled": false
+  }
+}
