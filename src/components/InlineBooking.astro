@@ -52,7 +52,46 @@ const bookingBase = (import.meta.env.PUBLIC_BOOKING_ENDPOINT || chatEndpoint)
           <input type="text" name="name" required maxlength="120" autocomplete="name" placeholder="Your name" aria-label="Your name" />
           <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email" />
         </div>
-        <input type="tel" name="phone" maxlength="30" autocomplete="tel" placeholder="Phone number (e.g. +91 98765 43210)" aria-label="Phone number" class="ib-confirm-phone" />
+        <div class="ib-phone-row">
+          <div class="ib-cc-wrap" data-ib-cc-wrap>
+            <button
+              type="button"
+              class="ib-cc-btn"
+              data-ib-cc-btn
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="ib-cc-menu"
+              aria-label="Country code: India +91"
+            >
+              <span data-ib-cc-label>IN +91</span>
+              <span class="ib-cc-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="ib-cc-menu" class="ib-cc-menu" data-ib-cc-menu hidden>
+              <input
+                type="search"
+                class="ib-cc-search"
+                data-ib-cc-search
+                placeholder="Search country or +code…"
+                aria-label="Search country or dial code"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+              <div class="ib-cc-list" data-ib-cc-list role="listbox" aria-label="Country dial codes"></div>
+            </div>
+          </div>
+          <input
+            type="tel"
+            name="phone"
+            inputmode="tel"
+            maxlength="24"
+            autocomplete="tel"
+            placeholder="Mobile contact (optional)"
+            aria-label="Mobile contact (optional)"
+            class="ib-confirm-phone"
+            data-ib-phone
+          />
+        </div>
         <input type="text" name="note" maxlength="300" placeholder="What would you like to chat about? (optional)" aria-label="Topic (optional)" class="ib-confirm-note" />
         <p class="ib-error" data-ib-error role="alert" hidden></p>
         <div class="ib-confirm-actions">

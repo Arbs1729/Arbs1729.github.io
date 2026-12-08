@@ -1448,9 +1448,105 @@ body[data-room='about'] .about-credentials {
   color: var(--ink);
   font: 400 .85rem/1 var(--sans);
 }
-.ib-confirm-form input:focus {
+.ib-confirm-form input:focus,
+.ib-cc-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+  border-color: var(--accent);
+}
+.ib-phone-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .5rem;
+  align-items: center;
+}
+.ib-cc-wrap {
+  position: relative;
+}
+.ib-cc-btn {
+  height: 38px;
+  min-width: 86px;
+  padding: 0 .65rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--rule) 85%, var(--ink));
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 .8rem/1 var(--mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ib-cc-btn:hover {
+  border-color: var(--accent);
+}
+.ib-cc-caret {
+  font-size: .65rem;
+  color: var(--muted);
+}
+.ib-cc-menu {
+  position: absolute;
+  top: calc(100% + .35rem);
+  inset-inline-start: 0;
+  z-index: 30;
+  width: min(290px, calc(100vw - 3rem));
+  padding: .45rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--rule) 85%, var(--ink));
+  background: var(--panel);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+.ib-cc-menu[hidden] {
+  display: none;
+}
+.ib-cc-search {
+  height: 34px !important;
+  font-size: .82rem !important;
+}
+.ib-cc-list {
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+.ib-cc-opt {
+  width: 100%;
+  padding: .45rem .55rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 400 .8rem/1.25 var(--sans);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  text-align: start;
+  cursor: pointer;
+}
+.ib-cc-opt:hover,
+.ib-cc-opt.is-active,
+.ib-cc-opt[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.ib-cc-opt-dial {
+  font-family: var(--mono);
+  font-size: .75rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.ib-cc-empty {
+  padding: .55rem .6rem;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.ib-confirm-phone[aria-invalid="true"] {
   border-color: var(--accent);
 }
 .ib-confirm-actions {

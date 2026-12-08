@@ -387,8 +387,10 @@
       const prefillObj = {};
       if (prefill?.name) prefillObj.name = prefill.name;
       if (prefill?.email) prefillObj.email = prefill.email;
-      if (prefill?.phone) prefillObj.location = prefill.phone;
-      if (prefill?.note) prefillObj.customAnswers = { a1: prefill.note };
+      const customAnswers = {};
+      if (prefill?.note) customAnswers.a1 = prefill.note;
+      if (prefill?.phone) customAnswers.a2 = prefill.phone;
+      if (Object.keys(customAnswers).length) prefillObj.customAnswers = customAnswers;
 
       try {
         const Calendly = await loadCalendlyWidget();
