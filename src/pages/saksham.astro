@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { person } from '../data/portfolio';
+---
+<Base
+  fullTitle="Aryan Basantani — Note for Saksham"
+  description="A note from Aryan Basantani."
+  robots="noindex, nofollow"
+>
+  <article class="saksham-letter" aria-label="Note for Saksham">
+    <div class="saksham-body">
+      <p>Hi Saksham,</p>
+
+      <p>I'm Aryan. I've spent the last couple of years working across engineering, finance, and customer-facing product roles, and I prefer sitting with users to figure out what actually needs to be fixed over staying purely behind a screen.</p>
+
+      <p>Wealth for mass affluent Indians (high-earning grads, startup folks building equity for the first time) still feels broken. Right now, you either go DIY and spend nights and weekends understanding various instruments and following regulations, or rely on traditional RMs and apps where commissions, dark patterns, and weak accountability make you double-check everything being advised. Smart earners shouldn't have to choose between becoming wealth experts after hours or constantly second-guessing incentives.</p>
+
+      <p>I studied Computer Science with a Minor in Finance at BITS Pilani, cleared CFA Level II and both parts of FRM, and was a Teaching Assistant for 650+ undergrads in Economics 101 and Derivatives, explaining money to people who were just there to complete the requirements and didn't want to listen.</p>
+
+      <p>The closest I've worked to a Forward-deployed Listener was at MoveInSync, building a commute SaaS product for manufacturing plant workforces. Early on, a key account was close to churning because their non-technical transport admin couldn't use our dashboards and couldn't explain why over calls. I went on-site, shadowed key midnight and early morning shifts, and realized our product didn't match how he thought about his work on the ground. Rebuilding the reporting around his workflow and training his team hands-on turned that account from a churn risk into a 25% expansion (₹40L ARR).</p>
+
+      <p>Before that, I interned on an internal credit risk platform at JPMorgan, helping credit analysts when they got stuck, automating manual reporting flows by 90+%, and seeing firsthand how much accuracy and consistency matter for trust in finance. Most recently, I worked in tech strategy at Kearney, running diagnostics and shadowing to catch spoken and unspoken gaps across teams. It taught me how to structure messy problems, and also confirmed I'd rather work directly with users and ship than advise from slides.</p>
+
+      <p>Lately, I've been exploring AI and building full-stack projects with AI-assisted workflows (including an e-commerce platform), alongside preparing for CFA Level III.</p>
+
+      <p>I like working close to users to decode what they say versus what they actually mean, then partnering with engineers and picking up whatever it takes to solve the problem and build real trust in the product. That's why this role stood out to me, and I'd love to chat about where I could contribute most.</p>
+
+      <p class="saksham-signoff">
+        Thanks,<br />
+        Aryan Basantani<br />
+        <a href="/">aryanbasantani.com</a> <span class="saksham-sep" aria-hidden="true">|</span> <a href={person.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/aryanbasantani</a>
+      </p>
+    </div>
+
+    <hr class="saksham-divider" />
+
+    <nav class="saksham-explore" aria-label="Explore main site">
+      <a class="section-action saksham-cta" href="/">
+        <span>Explore the rest of my site</span>
+        <Icon />
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .saksham-letter {
+    max-width: min(65ch, 680px);
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .saksham-body p {
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: clamp(1rem, 1.15vw, 1.0625rem);
+    line-height: 1.78;
+    margin: 0 0 1.35rem;
+  }
+
+  .saksham-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .saksham-signoff {
+    margin-top: 1.9rem;
+    line-height: 1.85;
+  }
+
+  .saksham-signoff a {
+    overflow-wrap: anywhere;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    transition: color 0.16s ease, text-decoration-color 0.16s ease;
+  }
+
+  .saksham-signoff a:hover {
+    color: var(--glow);
+    text-decoration-color: currentColor;
+  }
+
+  .saksham-sep {
+    color: var(--muted);
+    margin: 0 0.25rem;
+  }
+
+  .saksham-divider {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: clamp(2.2rem, 4.5vw, 3rem) 0 clamp(1.6rem, 3.5vw, 2.25rem);
+  }
+
+  .saksham-explore {
+    display: flex;
+    align-items: center;
+  }
+
+  .saksham-cta {
+    min-width: 0;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 560px) {
+    .saksham-cta {
+      max-width: 100%;
+    }
+  }
+</style>
+
+<style is:global>
+  body:has(.saksham-letter) .station-console,
+  body:has(.saksham-letter) .chat-widget,
+  body:has(.saksham-letter) .brass-vernier,
+  body:has(.saksham-letter) #console-toggle {
+    display: none !important;
+  }
+
+  body:has(.saksham-letter) .deck-shell {
+    padding-left: 0;
+  }
+
+  body:has(.saksham-letter) .deck-footer {
+    padding-bottom: 2.2rem;
+  }
+</style>

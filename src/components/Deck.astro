@@ -13,22 +13,23 @@ import BookingSheet from './BookingSheet.astro';
 import InlineBooking from './InlineBooking.astro';
 import StationConsole from './StationConsole.astro';
 import { ClientRouter } from 'astro:transitions';
-const {title='Product, technology & finance',description=person.description,immersive=false,noindex=false}=Astro.props;
+const {title='Product, technology & finance',fullTitle='',description=person.description,immersive=false,noindex=false,robots=''}=Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site || 'https://aryanbasantani.com');
 const room = path.startsWith('/work') ? 'work' : path.startsWith('/interests') ? 'interests' : path.startsWith('/about') ? 'about' : 'overview';
+const pageTitle = fullTitle || `${title} — ${person.name}`;
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>{title} — {person.name}</title>
+  <title>{pageTitle}</title>
   <meta name="description" content={description}/>
-  {noindex ? <meta name="robots" content="noindex,follow"/> : <meta name="robots" content="index,follow"/>}
+  {robots ? <meta name="robots" content={robots}/> : noindex ? <meta name="robots" content="noindex,follow"/> : <meta name="robots" content="index,follow"/>}
   <meta name="color-scheme" content="dark light"/>
   <link rel="canonical" href={canonical}/>
-  <meta property="og:title" content={`${title} — ${person.name}`}/>
+  <meta property="og:title" content={pageTitle}/>
   <meta property="og:description" content={description}/>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content={canonical}/>
