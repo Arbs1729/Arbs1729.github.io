@@ -9,6 +9,7 @@
 
   let audioCtx = null;
   let glideRaf = 0;
+  let internalThemeChange = false;
 
   // ---------------------------------------------------------------------------
   // Continuous 6-Stop Gradual Palette Engine (0.00 Sunlit Vellum -> 0.46 Golden Hour
@@ -384,7 +385,7 @@
     applySkyVars(level, root);
   }
 
-  function setSkyValue(val, { manual = true, persistTheme = true, silent = false } = {}) {
+  function setSkyValue(val, { manual = true, persistTheme = true, persistPrefs = true, silent = false } = {}) {
     const n = Math.min(100, Math.max(0, Math.round(Number(val) || 0)));
     const prevDark = currentThemeIsDark();
     const nextDark = n >= 50;
@@ -395,7 +396,12 @@
     if (nextDark !== prevDark) {
       const nextTheme = nextDark ? 'dark' : 'light';
       if (window.AryanTheme?.set) {
-        window.AryanTheme.set(nextTheme, { persist: persistTheme });
+        internalThemeChange = true;
+        try {
+          window.AryanTheme.set(nextTheme, { persist: persistTheme });
+        } finally {
+          internalThemeChange = false;
+        }
       } else {
         document.documentElement.dataset.theme = nextTheme;
         if (persistTheme) {
@@ -406,7 +412,7 @@
       }
       if (!silent) pulse('mode');
     }
-    savePrefs();
+    if (persistPrefs) savePrefs();
   }
 
   function getPageAnchors() {
@@ -621,9 +627,10 @@
 
     function glideSliderTo(targetVal, { manual = true, persistTheme = true } = {}) {
       cancelAnimationFrame(glideRaf);
+      glideRaf = 0;
       const startVal = Number(slider?.value ?? prefs.warmth);
       if (REDUCED_MOTION() || Math.abs(targetVal - startVal) < 2) {
-        setSkyValue(targetVal, { manual, persistTheme });
+        setSkyValue(targetVal, { manual, persistTheme, persistPrefs: true });
         reflectLight();
         return;
       }
@@ -633,9 +640,23 @@
         const p = Math.min(1, (now - startTs) / duration);
         const eased = 1 - Math.pow(1 - p, 3);
         const cur = Math.round(startVal + (targetVal - startVal) * eased);
-        setSkyValue(cur, { manual, persistTheme, silent: p < 1 });
-        reflectLight();
-        if (p < 1) glideRaf = requestAnimationFrame(step);
+        if (p < 1) {
+          setSkyValue(cur, { manual: true, persistTheme: false, persistPrefs: false, silent: true });
+          reflectLight();
+          glideRaf = requestAnimationFrame(step);
+        } else {
+          glideRaf = 0;
+          setSkyValue(targetVal, { manual, persistTheme, persistPrefs: true, silent: false });
+          if (persistTheme && window.AryanTheme?.set) {
+            internalThemeChange = true;
+            try {
+              window.AryanTheme.set(targetVal >= 50 ? 'dark' : 'light', { persist: true });
+            } finally {
+              internalThemeChange = false;
+            }
+          }
+          reflectLight();
+        }
       };
       glideRaf = requestAnimationFrame(step);
     }
@@ -747,6 +768,16 @@
 
       window.addEventListener('scroll', () => updateScroll(false), { passive: true });
       document.addEventListener('aryan:musicstate', reflectMusic);
+
+      document.addEventListener('aryan:themechange', () => {
+        if (!internalThemeChange) {
+          cancelAnimationFrame(glideRaf);
+          glideRaf = 0;
+          prefs.skyMode = 'fixed';
+          reflectLight();
+          savePrefs();
+        }
+      });
 
       const themeObserver = new MutationObserver(() => reflectLight());
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

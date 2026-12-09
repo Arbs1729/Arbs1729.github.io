@@ -7,7 +7,8 @@
 /* ----------------------------------------------------------------------------
    1. DARK MODE — Warm 90s Anime Amber-Gold Orbital Night HUD
    ---------------------------------------------------------------------------- */
-:root {
+:root,
+:root[data-theme='dark'] {
   --paper: #0d1219;
   --panel: #141c26;
   --surface: #1b2430;
@@ -1408,7 +1409,7 @@ body[data-room='about'] .about-credentials {
   color: var(--ink);
   border-color: var(--accent);
 }
-.ib-period-btn[aria-selected='true'] {
+.ib-period-btn[aria-pressed='true'] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, var(--panel));
   color: var(--accent);

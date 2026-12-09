@@ -3,11 +3,12 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 ---
 <Base
-  fullTitle="Aryan Basantani — Note for Saksham"
+  fullTitle="Aryan Basantani — Note"
   description="A note from Aryan Basantani."
   robots="noindex, nofollow"
 >
-  <article class="saksham-letter" aria-label="Note for Saksham">
+  <article class="saksham-letter" aria-label="Note from Aryan Basantani">
+    <h1 class="sr-only">Note from Aryan Basantani</h1>
     <div class="saksham-body">
       <p>Hi,</p>
 
@@ -72,6 +73,36 @@ import Icon from '../components/Icon.astro';
       </a>
     </nav>
   </article>
+  <script is:inline data-astro-rerun>
+    (() => {
+      const audio = document.querySelector('.saksham-audio');
+      if (!audio) return;
+      window.__sakshamAudioAbort?.abort();
+      const ac = new AbortController();
+      window.__sakshamAudioAbort = ac;
+      const { signal } = ac;
+
+      const pauseExplainer = () => {
+        if (!audio.paused) audio.pause();
+      };
+
+      audio.addEventListener('play', () => {
+        if (window.AryanMusic?.snapshot?.()?.playing) {
+          window.AryanMusic.toggle?.();
+        }
+      }, { signal });
+
+      document.addEventListener('aryan:musicstate', event => {
+        if (event.detail?.playing) pauseExplainer();
+      }, { signal });
+
+      window.addEventListener('pagehide', pauseExplainer, { signal });
+      document.addEventListener('astro:before-swap', () => {
+        pauseExplainer();
+        ac.abort();
+      }, { once: true, signal });
+    })();
+  </script>
 </Base>
 
 <style>

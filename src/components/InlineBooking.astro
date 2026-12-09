@@ -43,7 +43,7 @@ const bookingBase = (import.meta.env.PUBLIC_BOOKING_ENDPOINT || chatEndpoint)
     <!-- Right column: Selected Date, Available Time Slots, Timezone & Inline Confirm -->
     <div class="ib-slots-pane">
       <p class="ib-date-heading" data-ib-date-heading>Checking available times…</p>
-      <div class="ib-periods" data-ib-periods role="tablist" aria-label="Time of day" hidden></div>
+      <div class="ib-periods" data-ib-periods role="group" aria-label="Time of day" hidden></div>
       <div class="ib-slots" data-ib-slots role="listbox" aria-label="Available times"></div>
       <button type="button" class="ib-slots-toggle" data-ib-slots-toggle aria-expanded="false" hidden></button>
       <p class="ib-tz" data-ib-tz></p>

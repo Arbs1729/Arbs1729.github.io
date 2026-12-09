@@ -562,15 +562,20 @@
             const tab = document.createElement('button');
             tab.type = 'button';
             tab.className = 'ib-period-btn';
-            tab.setAttribute('role', 'tab');
-            tab.setAttribute('aria-selected', String(p.id === selectedPeriod));
+            tab.dataset.ibPeriod = p.id;
+            tab.setAttribute('aria-pressed', String(p.id === selectedPeriod));
             tab.textContent = p.label;
             tab.addEventListener('click', () => {
               if (selectedPeriod === p.id) return;
               selectedPeriod = p.id;
               slotsExpanded = false;
+              selectedSlot = null;
+              if (form) form.hidden = true;
+              if (confirmedEl) confirmedEl.hidden = true;
+              if (errorEl) errorEl.hidden = true;
               window.AryanStation?.pulse?.('switch');
               renderSlots();
+              periodsBox?.querySelector(`[data-ib-period="${p.id}"]`)?.focus();
             });
             periodsBox.append(tab);
           });
@@ -749,8 +754,12 @@
       viewMonth -= 1;
       if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
       selectedDay = '';
+      selectedSlot = null;
       selectedPeriod = '';
       slotsExpanded = false;
+      if (form) form.hidden = true;
+      if (confirmedEl) confirmedEl.hidden = true;
+      if (errorEl) errorEl.hidden = true;
       window.AryanStation?.pulse?.('switch');
       loadMonth();
     });
@@ -759,8 +768,12 @@
       viewMonth += 1;
       if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
       selectedDay = '';
+      selectedSlot = null;
       selectedPeriod = '';
       slotsExpanded = false;
+      if (form) form.hidden = true;
+      if (confirmedEl) confirmedEl.hidden = true;
+      if (errorEl) errorEl.hidden = true;
       window.AryanStation?.pulse?.('switch');
       loadMonth();
     });
