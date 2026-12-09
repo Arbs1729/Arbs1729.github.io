@@ -3,6 +3,8 @@
   globalThis.__aryanStationBooted = true;
 
   const PREFS_KEY = 'aryan-station-prefs-v1';
+  const SKY_KEY = 'aryan-sky-session-v1';
+  const THEME_KEY = 'aryan-theme-session-v1';
   const REDUCED_MOTION = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   let audioCtx = null;
@@ -286,15 +288,28 @@
       if (typeof saved.hud === 'boolean') prefs.hud = saved.hud;
       if (typeof saved.stars === 'boolean') prefs.stars = saved.stars;
       if (typeof saved.click === 'boolean') prefs.click = saved.click;
-      if (saved.skyMode === 'manual' && typeof saved.warmth === 'number') {
-        prefs.skyMode = 'manual';
-        prefs.warmth = Math.min(100, Math.max(0, saved.warmth));
-      }
+    }
+    const sky = JSON.parse(sessionStorage.getItem(SKY_KEY) || 'null');
+    if (sky && sky.skyMode === 'manual' && typeof sky.warmth === 'number') {
+      prefs.skyMode = 'manual';
+      prefs.warmth = Math.min(100, Math.max(0, sky.warmth));
     }
   } catch {}
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        hud: prefs.hud,
+        stars: prefs.stars,
+        click: prefs.click,
+      }));
+    } catch {}
+    try {
+      sessionStorage.setItem(SKY_KEY, JSON.stringify({
+        skyMode: prefs.skyMode,
+        warmth: prefs.warmth,
+      }));
+    } catch {}
   }
 
   function vibrate(kind) {
@@ -384,7 +399,7 @@
       } else {
         document.documentElement.dataset.theme = nextTheme;
         if (persistTheme) {
-          try { localStorage.setItem('aryan-theme', nextTheme); } catch {}
+          try { sessionStorage.setItem(THEME_KEY, nextTheme); } catch {}
         }
         const label = document.getElementById('theme-label');
         if (label) label.textContent = nextDark ? 'Dark' : 'Light';
@@ -572,14 +587,18 @@
     function reflectLight() {
       const dark = currentThemeIsDark();
       let val = prefs.skyMode === 'manual' ? prefs.warmth : (dark ? 100 : 0);
+      let changed = false;
       if (dark && val < 50) {
         val = 100;
         prefs.skyMode = 'fixed';
+        changed = true;
       } else if (!dark && val >= 50) {
         val = 0;
         prefs.skyMode = 'fixed';
+        changed = true;
       }
       prefs.warmth = val;
+      if (changed) savePrefs();
 
       if (slider && Number(slider.value) !== val) slider.value = String(val);
 

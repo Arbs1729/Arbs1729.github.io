@@ -183,12 +183,30 @@
     return `${map.year}-${map.month}-${map.day}`;
   }
 
+  const MAX_COMPACT_SLOTS = 8;
+  const DAY_PERIODS = [
+    { id: 'morning', label: 'Morning', match: h => h < 12 },
+    { id: 'afternoon', label: 'Afternoon', match: h => h >= 12 && h < 17 },
+    { id: 'evening', label: 'Evening', match: h => h >= 17 },
+  ];
+
+  function getSlotHourMinute(date, tz) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+    const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    return { hour: Number(map.hour) % 24, minute: Number(map.minute) };
+  }
+
   function formatSlot24(iso, tz) {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: tz,
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
+      hourCycle: 'h23',
     }).format(new Date(iso));
   }
 
@@ -222,12 +240,16 @@
       if (!startIso) continue;
       const ts = Date.parse(startIso);
       if (!Number.isFinite(ts) || ts < now) continue;
-      const lk = localDayKey(new Date(ts), tz);
+      const dt = new Date(ts);
+      const lk = localDayKey(dt, tz);
+      const { hour, minute } = getSlotHourMinute(dt, tz);
       const list = map.get(lk) || [];
       list.push({
-        start: new Date(ts).toISOString(),
+        start: dt.toISOString(),
         rawIso: startIso,
         label: formatSlot24(ts, tz),
+        hour,
+        minute,
         schedulingUrl: normalizeSchedulingUrl(s.schedulingUrl, startIso, base),
       });
       map.set(lk, list);
@@ -236,6 +258,25 @@
       list.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
     }
     return map;
+  }
+
+  function partitionSlotsByPeriod(slots) {
+    return DAY_PERIODS
+      .map(p => ({ id: p.id, label: p.label, slots: slots.filter(s => p.match(s.hour)) }))
+      .filter(p => p.slots.length > 0);
+  }
+
+  function pickCompactSlots(list, selectedSlot, limit = MAX_COMPACT_SLOTS) {
+    if (list.length <= limit) return list;
+    const major = list.filter(s => s.minute === 0 || s.minute === 30);
+    const base = major.length >= 4 ? major.slice(0, limit) : list.slice(0, limit);
+    if (selectedSlot && !base.some(s => s.start === selectedSlot.start)) {
+      const chosen = list.find(s => s.start === selectedSlot.start);
+      if (chosen) {
+        return [...base.slice(0, limit - 1), chosen].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+      }
+    }
+    return base;
   }
 
   function buildFallbackSlotsForMonth(year, month, tz, bookingUrl) {
@@ -270,7 +311,9 @@
     const monthLabel = root.querySelector('[data-ib-month-label]');
     const daysGrid = root.querySelector('[data-ib-days]');
     const dateHeading = root.querySelector('[data-ib-date-heading]');
+    const periodsBox = root.querySelector('[data-ib-periods]');
     const slotsBox = root.querySelector('[data-ib-slots]');
+    const slotsToggle = root.querySelector('[data-ib-slots-toggle]');
     const tzEl = root.querySelector('[data-ib-tz]');
     const sourceEl = root.querySelector('[data-ib-source]');
     const form = root.querySelector('[data-ib-form]');
@@ -443,6 +486,8 @@
     let viewMonth = today.getMonth();
     let selectedDay = '';
     let selectedSlot = null;
+    let selectedPeriod = '';
+    let slotsExpanded = false;
     let bookingMode = 'fallback'; // 'native' | 'public-slots' | 'snapshot' | 'fallback'
     let slotsByDay = new Map();
 
@@ -452,6 +497,8 @@
       if (selectedDay && slotsByDay.has(selectedDay) && selectedDay.startsWith(prefix)) return;
       selectedDay = sorted[0] || '';
       selectedSlot = null;
+      selectedPeriod = '';
+      slotsExpanded = false;
       if (form) form.hidden = true;
     }
 
@@ -472,6 +519,11 @@
       if (!slotsBox) return;
       slotsBox.replaceChildren();
       if (!selectedDay) {
+        if (periodsBox) {
+          periodsBox.replaceChildren();
+          periodsBox.hidden = true;
+        }
+        if (slotsToggle) slotsToggle.hidden = true;
         if (dateHeading) dateHeading.textContent = 'No open times this month';
         const empty = document.createElement('p');
         empty.className = 'ib-empty';
@@ -483,6 +535,11 @@
       if (dateHeading) dateHeading.textContent = formatDateHeading(selectedDay);
       const slots = slotsByDay.get(selectedDay) || [];
       if (!slots.length) {
+        if (periodsBox) {
+          periodsBox.replaceChildren();
+          periodsBox.hidden = true;
+        }
+        if (slotsToggle) slotsToggle.hidden = true;
         const empty = document.createElement('p');
         empty.className = 'ib-empty';
         empty.textContent = 'No open slots on this date.';
@@ -490,7 +547,51 @@
         return;
       }
 
-      slots.forEach(slot => {
+      const periods = partitionSlotsByPeriod(slots);
+      const showTabs = slots.length > MAX_COMPACT_SLOTS && periods.length > 1;
+      let activeSlots = slots;
+      let activeLabel = '';
+
+      if (showTabs) {
+        if (!selectedPeriod || !periods.some(p => p.id === selectedPeriod)) {
+          selectedPeriod = periods.some(p => p.id === 'afternoon') ? 'afternoon' : periods[0].id;
+        }
+        if (periodsBox) {
+          periodsBox.replaceChildren();
+          periods.forEach(p => {
+            const tab = document.createElement('button');
+            tab.type = 'button';
+            tab.className = 'ib-period-btn';
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-selected', String(p.id === selectedPeriod));
+            tab.textContent = p.label;
+            tab.addEventListener('click', () => {
+              if (selectedPeriod === p.id) return;
+              selectedPeriod = p.id;
+              slotsExpanded = false;
+              window.AryanStation?.pulse?.('switch');
+              renderSlots();
+            });
+            periodsBox.append(tab);
+          });
+          periodsBox.hidden = false;
+        }
+        const activeGroup = periods.find(p => p.id === selectedPeriod) || periods[0];
+        activeSlots = activeGroup.slots;
+        activeLabel = activeGroup.label.toLowerCase();
+      } else {
+        selectedPeriod = '';
+        if (periodsBox) {
+          periodsBox.replaceChildren();
+          periodsBox.hidden = true;
+        }
+      }
+
+      const visibleSlots = slotsExpanded
+        ? activeSlots
+        : pickCompactSlots(activeSlots, selectedSlot, MAX_COMPACT_SLOTS);
+
+      visibleSlots.forEach(slot => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ib-slot-btn';
@@ -515,7 +616,30 @@
         });
         slotsBox.append(btn);
       });
+
+      if (slotsToggle) {
+        if (activeSlots.length > MAX_COMPACT_SLOTS) {
+          slotsToggle.hidden = false;
+          slotsToggle.setAttribute('aria-expanded', String(slotsExpanded));
+          if (slotsExpanded) {
+            slotsToggle.textContent = 'Show fewer times';
+          } else {
+            const more = activeSlots.length - visibleSlots.length;
+            slotsToggle.textContent = activeLabel
+              ? `Show all ${activeSlots.length} ${activeLabel} times (+${more})`
+              : `Show all ${activeSlots.length} times (+${more})`;
+          }
+        } else {
+          slotsToggle.hidden = true;
+        }
+      }
     }
+
+    slotsToggle?.addEventListener('click', () => {
+      slotsExpanded = !slotsExpanded;
+      window.AryanStation?.pulse?.('detent');
+      renderSlots();
+    });
 
     function renderMonth() {
       if (!daysGrid) return;
@@ -551,6 +675,8 @@
         btn.addEventListener('click', () => {
           selectedDay = key;
           selectedSlot = null;
+          selectedPeriod = '';
+          slotsExpanded = false;
           if (form) form.hidden = true;
           if (confirmedEl) confirmedEl.hidden = true;
           window.AryanStation?.pulse?.('switch');
@@ -623,6 +749,8 @@
       viewMonth -= 1;
       if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
       selectedDay = '';
+      selectedPeriod = '';
+      slotsExpanded = false;
       window.AryanStation?.pulse?.('switch');
       loadMonth();
     });
@@ -631,6 +759,8 @@
       viewMonth += 1;
       if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
       selectedDay = '';
+      selectedPeriod = '';
+      slotsExpanded = false;
       window.AryanStation?.pulse?.('switch');
       loadMonth();
     });

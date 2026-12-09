@@ -2,12 +2,13 @@
   if (window.__aryanThemeBooted) return;
   window.__aryanThemeBooted = true;
 
+  const THEME_KEY = 'aryan-theme-session-v1';
   const modes = ['dark', 'light'];
   const names = { light: 'Light', dark: 'Dark' };
 
   let preference = 'dark';
   try {
-    const stored = localStorage.getItem('aryan-theme');
+    const stored = sessionStorage.getItem(THEME_KEY);
     if (modes.includes(stored)) preference = stored;
   } catch {}
 
@@ -28,7 +29,7 @@
       button.dataset.themeBound = 'true';
       button.addEventListener('click', () => {
         preference = modes[(modes.indexOf(preference) + 1) % modes.length];
-        try { localStorage.setItem('aryan-theme', preference); } catch {}
+        try { sessionStorage.setItem(THEME_KEY, preference); } catch {}
         apply();
       });
     }
@@ -46,7 +47,7 @@
       if (!modes.includes(next)) return;
       preference = next;
       if (persist) {
-        try { localStorage.setItem('aryan-theme', preference); } catch {}
+        try { sessionStorage.setItem(THEME_KEY, preference); } catch {}
       }
       apply();
     },
@@ -58,11 +59,4 @@
     if (event.newDocument?.documentElement) applyTo(event.newDocument.documentElement);
   });
   document.addEventListener('astro:after-swap', () => apply());
-
-  window.addEventListener('storage', event => {
-    if (event.key === 'aryan-theme' || event.key === null) {
-      preference = modes.includes(event.newValue) ? event.newValue : 'dark';
-      apply();
-    }
-  });
 })();

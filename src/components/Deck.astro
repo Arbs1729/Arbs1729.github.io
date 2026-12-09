@@ -20,7 +20,7 @@ const room = path.startsWith('/work') ? 'work' : path.startsWith('/interests') ?
 const pageTitle = fullTitle || `${title} — ${person.name}`;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -38,7 +38,7 @@ const pageTitle = fullTitle || `${title} — ${person.name}`;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50,400..600;1,9..144,50,400..500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"/>
   <ClientRouter />
-  <script is:inline>try{const saved=localStorage.getItem('aryan-theme');const theme=saved==='light'||saved==='dark'?saved:'dark';document.documentElement.dataset.theme=theme;const sp=JSON.parse(localStorage.getItem('aryan-station-prefs-v1')||'null');document.documentElement.dataset.hud=sp&&sp.hud===false?'off':'on';document.documentElement.dataset.stars=sp&&sp.stars===false?'off':'on';let val=theme==='light'?0:100;if(sp&&sp.skyMode==='manual'&&typeof sp.warmth==='number'){val=Math.min(100,Math.max(0,sp.warmth));if(theme==='dark'&&val<50)val=100;else if(theme==='light'&&val>=50)val=0;}const phase=val/100;document.documentElement.style.setProperty('--sky-phase',phase.toFixed(3));document.documentElement.style.setProperty('--station-night',phase.toFixed(3));document.documentElement.style.setProperty('--terminator-glow',Math.max(0,1-Math.abs(phase-0.5)*3.6).toFixed(3));}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.hud='on';document.documentElement.dataset.stars='on';document.documentElement.style.setProperty('--sky-phase','1.000');document.documentElement.style.setProperty('--station-night','1.000');document.documentElement.style.setProperty('--terminator-glow','0.000');}</script>
+  <script is:inline>try{const saved=sessionStorage.getItem('aryan-theme-session-v1');const theme=saved==='light'||saved==='dark'?saved:'dark';document.documentElement.dataset.theme=theme;const sp=JSON.parse(localStorage.getItem('aryan-station-prefs-v1')||'null');document.documentElement.dataset.hud=sp&&sp.hud===false?'off':'on';document.documentElement.dataset.stars=sp&&sp.stars===false?'off':'on';const sky=JSON.parse(sessionStorage.getItem('aryan-sky-session-v1')||'null');let val=theme==='light'?0:100;if(sky&&sky.skyMode==='manual'&&typeof sky.warmth==='number'){val=Math.min(100,Math.max(0,sky.warmth));if(theme==='dark'&&val<50)val=100;else if(theme==='light'&&val>=50)val=0;}const phase=val/100;document.documentElement.style.setProperty('--sky-phase',phase.toFixed(3));document.documentElement.style.setProperty('--station-night',phase.toFixed(3));document.documentElement.style.setProperty('--terminator-glow',Math.max(0,1-Math.abs(phase-0.5)*3.6).toFixed(3));}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.hud='on';document.documentElement.dataset.stars='on';document.documentElement.style.setProperty('--sky-phase','1.000');document.documentElement.style.setProperty('--station-night','1.000');document.documentElement.style.setProperty('--terminator-glow','0.000');}</script>
 </head>
 <body class:list={{"immersive-home":immersive}} data-room={room}>
   <a class="skip" href="#main">Skip to content</a>

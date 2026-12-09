@@ -1382,18 +1382,49 @@ body[data-room='about'] .about-credentials {
 .ib-date-heading {
   font: 500 1rem/1.3 var(--sans);
   color: var(--muted);
-  margin: 0 0 .9rem;
+  margin: 0 0 .75rem;
+}
+.ib-periods {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+  margin: 0 0 .75rem;
+}
+.ib-periods[hidden] {
+  display: none;
+}
+.ib-period-btn {
+  height: 30px;
+  padding: 0 .72rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--rule) 85%, transparent);
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  color: var(--muted);
+  font: 500 .76rem/1 var(--sans);
+  cursor: pointer;
+  transition: border-color .16s, background .16s, color .16s;
+}
+.ib-period-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.ib-period-btn[aria-selected='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--accent);
+  font-weight: 600;
 }
 .ib-slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .55rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45rem;
   width: 100%;
 }
 .ib-slot-btn {
-  min-width: 72px;
-  height: 38px;
-  padding: 0 .9rem;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 .4rem;
   border-radius: 9px;
   border: 1px solid color-mix(in srgb, var(--rule) 92%, var(--ink));
   background: color-mix(in srgb, var(--panel) 94%, transparent);
@@ -1413,12 +1444,34 @@ body[data-room='about'] .about-credentials {
   border-color: var(--accent);
   color: #fff8ed;
 }
+.ib-slots-toggle {
+  margin-top: .6rem;
+  height: 32px;
+  padding: 0 .78rem;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--rule) 92%, var(--ink));
+  background: transparent;
+  color: var(--muted);
+  font: 500 .72rem/1 var(--mono);
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: border-color .16s, color .16s, background .16s;
+}
+.ib-slots-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.ib-slots-toggle[hidden] {
+  display: none;
+}
 .ib-tz {
   margin-top: .95rem;
   font: 400 .78rem/1.3 var(--serif);
   color: var(--muted);
 }
 .ib-empty {
+  grid-column: 1 / -1;
   color: var(--muted);
   font-size: .86rem;
 }
@@ -1610,6 +1663,11 @@ body[data-room='about'] .about-credentials {
   }
   .ib-confirm-fields {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 360px) {
+  .ib-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
