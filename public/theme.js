@@ -2,23 +2,17 @@
   if (window.__aryanThemeBooted) return;
   window.__aryanThemeBooted = true;
 
-  const modes = ['system', 'light', 'dark'];
-  const names = { system: 'Auto', light: 'Light', dark: 'Dark' };
+  const modes = ['dark', 'light'];
+  const names = { light: 'Light', dark: 'Dark' };
 
-  function localClockTheme() {
-    const h = new Date().getHours();
-    return h >= 6 && h < 18 ? 'light' : 'dark';
-  }
-
-  let preference = localClockTheme();
+  let preference = 'dark';
   try {
     const stored = localStorage.getItem('aryan-theme');
     if (modes.includes(stored)) preference = stored;
   } catch {}
 
   function applyTo(root = document.documentElement) {
-    if (preference === 'system') delete root.dataset.theme;
-    else root.dataset.theme = preference;
+    root.dataset.theme = preference;
   }
 
   function syncButton() {
@@ -48,7 +42,6 @@
 
   window.AryanTheme = {
     get: () => preference,
-    localClockTheme,
     set: (next, { persist = true } = {}) => {
       if (!modes.includes(next)) return;
       preference = next;
@@ -68,7 +61,7 @@
 
   window.addEventListener('storage', event => {
     if (event.key === 'aryan-theme' || event.key === null) {
-      preference = modes.includes(event.newValue) ? event.newValue : localClockTheme();
+      preference = modes.includes(event.newValue) ? event.newValue : 'dark';
       apply();
     }
   });

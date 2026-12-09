@@ -276,8 +276,8 @@
     hud: true,
     stars: true,
     click: false,
-    skyMode: 'auto',
-    warmth: computeClockSolarValue(),
+    skyMode: 'fixed',
+    warmth: 100,
   };
 
   try {
@@ -289,9 +289,6 @@
       if (saved.skyMode === 'manual' && typeof saved.warmth === 'number') {
         prefs.skyMode = 'manual';
         prefs.warmth = Math.min(100, Math.max(0, saved.warmth));
-      } else {
-        prefs.skyMode = 'auto';
-        prefs.warmth = computeClockSolarValue();
       }
     }
   } catch {}
@@ -339,10 +336,7 @@
   }
 
   function currentThemeIsDark() {
-    const t = document.documentElement.dataset.theme;
-    if (t === 'dark') return true;
-    if (t === 'light') return false;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
+    return document.documentElement.dataset.theme !== 'light';
   }
 
   function applySkyVars(val, root = document.documentElement) {
@@ -367,7 +361,10 @@
     if (!root) return;
     root.dataset.hud = prefs.hud ? 'on' : 'off';
     root.dataset.stars = prefs.stars ? 'on' : 'off';
-    const level = prefs.skyMode === 'auto' ? computeClockSolarValue() : prefs.warmth;
+    const dark = root.dataset.theme !== 'light';
+    let level = prefs.skyMode === 'manual' ? prefs.warmth : (dark ? 100 : 0);
+    if (dark && level < 50) level = 100;
+    else if (!dark && level >= 50) level = 0;
     prefs.warmth = level;
     applySkyVars(level, root);
   }
@@ -377,7 +374,7 @@
     const prevDark = currentThemeIsDark();
     const nextDark = n >= 50;
     prefs.warmth = n;
-    prefs.skyMode = manual ? 'manual' : 'auto';
+    prefs.skyMode = manual ? 'manual' : 'fixed';
     applySkyVars(n);
 
     if (nextDark !== prevDark) {
@@ -536,17 +533,7 @@
   }
 
   function bindConsole() {
-    try {
-      const explicitTheme = localStorage.getItem('aryan-theme');
-      if (prefs.skyMode === 'auto' && !explicitTheme) {
-        const clockVal = computeClockSolarValue();
-        setSkyValue(clockVal, { manual: false, persistTheme: false, silent: true });
-      } else {
-        applyHtmlFlags();
-      }
-    } catch {
-      applyHtmlFlags();
-    }
+    applyHtmlFlags();
 
     bindVernier();
     bindInteractiveObjects();
@@ -584,9 +571,14 @@
 
     function reflectLight() {
       const dark = currentThemeIsDark();
-      let val = prefs.skyMode === 'auto' ? computeClockSolarValue() : prefs.warmth;
-      if (dark && val < 50) val = 88;
-      else if (!dark && val >= 50) val = 12;
+      let val = prefs.skyMode === 'manual' ? prefs.warmth : (dark ? 100 : 0);
+      if (dark && val < 50) {
+        val = 100;
+        prefs.skyMode = 'fixed';
+      } else if (!dark && val >= 50) {
+        val = 0;
+        prefs.skyMode = 'fixed';
+      }
       prefs.warmth = val;
 
       if (slider && Number(slider.value) !== val) slider.value = String(val);
@@ -594,14 +586,10 @@
       const zone = getSkyZone(val);
       if (dayBtn) dayBtn.setAttribute('aria-pressed', String(!dark));
       if (nightBtn) nightBtn.setAttribute('aria-pressed', String(dark));
-      if (syncTimeBtn) syncTimeBtn.classList.toggle('is-auto', prefs.skyMode === 'auto');
+      if (syncTimeBtn) syncTimeBtn.classList.remove('is-auto');
 
       if (lightLabel) {
-        if (prefs.skyMode === 'auto') {
-          const hhmm = formatClockHHMM();
-          const tag = zone === 'day' ? 'DAY' : zone === 'terminator' ? 'DUSK' : 'NIGHT';
-          lightLabel.textContent = `${hhmm} · ${tag}`;
-        } else if (zone === 'terminator') {
+        if (zone === 'terminator') {
           lightLabel.textContent = val < 50 ? 'DAWN / SUNSET' : 'TWILIGHT';
         } else if (!dark) {
           lightLabel.textContent = `DAY · ${Math.round((50 - val) * 2)}%`;
@@ -700,27 +688,19 @@
 
       dayBtn?.addEventListener('click', () => {
         pulse('detent');
-        glideSliderTo(8, { manual: true, persistTheme: true });
+        glideSliderTo(0, { manual: false, persistTheme: true });
       });
 
       nightBtn?.addEventListener('click', () => {
         pulse('detent');
-        glideSliderTo(94, { manual: true, persistTheme: true });
+        glideSliderTo(100, { manual: false, persistTheme: true });
       });
 
       syncTimeBtn?.addEventListener('click', () => {
         pulse('detent');
-        try { localStorage.removeItem('aryan-theme'); } catch {}
         const clockVal = computeClockSolarValue();
-        glideSliderTo(clockVal, { manual: false, persistTheme: false });
+        glideSliderTo(clockVal, { manual: true, persistTheme: true });
       });
-
-      setInterval(() => {
-        if (prefs.skyMode !== 'auto') return;
-        const clockVal = computeClockSolarValue();
-        setSkyValue(clockVal, { manual: false, persistTheme: false, silent: true });
-        reflectLight();
-      }, 60_000);
 
       switches.forEach(btn => btn.addEventListener('click', () => {
         const key = btn.dataset.hwSwitch;

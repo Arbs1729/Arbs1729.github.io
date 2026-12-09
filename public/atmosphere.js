@@ -33,10 +33,8 @@
     const cssVal = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sky-phase'));
     if (Number.isFinite(cssVal)) return clamp(cssVal, 0, 1);
     const explicit = document.documentElement.dataset.theme;
-    if (explicit === 'light') return 0.12;
-    if (explicit === 'dark') return 0.88;
-    const h = new Date().getHours();
-    return h >= 6 && h < 18 ? 0.14 : 0.88;
+    if (explicit === 'light') return 0;
+    return 1;
   };
 
   let currentPhase = getPhase();
